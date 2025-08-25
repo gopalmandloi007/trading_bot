@@ -1,0 +1,10 @@
+{
+  "debug_mode": true,
+  "default_watchlists": ["Buy Ready", "Radar", "Shortlisted"],
+  "strategy_settings": {
+    "max_allocation_pct": 10,
+    "min_allocation_pct": 2,
+    "stop_loss_pct": 2,
+    "trailing_stop_pct": 8
+  }
+}

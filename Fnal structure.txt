@@ -1,0 +1,81 @@
+project-root/
+│── main.py
+│── render_app.py
+│── streamlit_app.py
+│── README.md
+│── requirements.txt
+│
+├── config/
+│   ├── config.json
+│   └── secrets.toml
+│
+├── data/
+│   └── master/
+│       └── allmaster.csv
+│
+├── dashboards/
+│   ├── streamlit_analytics_dashboard.py
+│   ├── streamlit_backtest_dashboard.py
+│   ├── streamlit_order_status_dashboard.py
+│   └── streamlit_reconciliation_dashboard.py
+│
+├── logs/
+│   ├── errors.log
+│   ├── signals.log
+│   ├── trades.log
+│   ├── general_log/
+│   │   ├── activity.log
+│   │   ├── errors.log
+│   │   ├── sucess.log
+│   │   └── trades.log
+│   │
+│   ├── strategy_1/
+│   │   ├── errors.log
+│   │   ├── signals.log
+│   │   └── trades.log
+│   │
+│   ├── strategy_2/
+│   │   ├── errors.log
+│   │   ├── signals.log
+│   │   └── trades.log
+│   │
+│   └── strategy_3/
+│       ├── errors.log
+│       ├── signals.log
+│       └── trades.log
+│
+├── modules/
+│   ├── analytics.py
+│   ├── backtest_engine.py
+│   ├── margin_calculator.py
+│   ├── New Text Document.txt
+│   ├── order_alerts.py
+│   ├── order_management.py
+│   ├── order_tracker.py
+│   ├── risk_manager.py
+│   ├── scanner_engine.py
+│   ├── strategy_engine.py
+│   ├── trading_journal.py
+│   ├── tsl_manager.py
+│   ├── websocket_feed.py
+│   └── __init__.py
+│
+├── strategies/
+│   ├── strategy_1.py
+│   ├── strategy_2.py
+│   ├── strategy_3.py
+│   └── __init__.py
+│
+└── utils/
+    ├── broker_api.py
+    ├── helpers.py
+    ├── historical_data.py
+    ├── indicators.py
+    ├── login.py
+    ├── master_data.py
+    ├── order_management.py
+    ├── portfolio.py
+    ├── portfolio_reconciliation.py
+    ├── portfolio_resync.py
+    ├── watchlist.py
+    └── __init__.py

@@ -1,0 +1,81 @@
+# modules/scanner_engine.py
+from utils.watchlist import WatchlistManager
+from utils.indicators import EMA, RSI, SMA
+from modules.strategy_engine import StrategyEngine
+from datetime import datetime
+from pathlib import Path
+import json
+
+LOGS_PATH = Path(__file__).parent.parent / "logs/general_log"
+LOGS_PATH.mkdir(parents=True, exist_ok=True)
+
+class ScannerEngine:
+    """
+    Scanner Engine: monitors watchlists, calculates indicators, and generates trade signals.
+    """
+    def __init__(self):
+        self.watchlist_mgr = WatchlistManager()
+        self.strategy_engine = StrategyEngine()
+        self.log_file = LOGS_PATH / "scanner_engine.log"
+
+    def log_action(self, action: str, details: dict):
+        timestamp = datetime.now().isoformat()
+        with open(self.log_file, "a") as f:
+            f.write(f"{timestamp} | {action} | {json.dumps(details)}\n")
+
+    def generate_signal(self, symbol_data: dict) -> dict:
+        """
+        Example signal based on simple EMA crossover strategy:
+        BUY when EMA20 > EMA50
+        SELL when EMA20 < EMA50
+        """
+        ema20 = EMA(symbol_data["close"], period=20)
+        ema50 = EMA(symbol_data["close"], period=50)
+        rsi = RSI(symbol_data["close"], period=14)
+
+        signal = {}
+        if ema20[-1] > ema50[-1] and rsi[-1] < 70:
+            signal = {
+                "tradingsymbol": symbol_data["tradingsymbol"],
+                "exchange": symbol_data.get("exchange", "NSE"),
+                "order_type": "BUY",
+                "qty": 50,
+                "price_type": "MARKET",
+                "product_type": "NORMAL",
+                "sl": symbol_data["close"][-1] * 0.98,      # 2% SL
+                "targets": [symbol_data["close"][-1] * 1.01, symbol_data["close"][-1] * 1.02]  # 1%,2% targets
+            }
+        elif ema20[-1] < ema50[-1] and rsi[-1] > 30:
+            signal = {
+                "tradingsymbol": symbol_data["tradingsymbol"],
+                "exchange": symbol_data.get("exchange", "NSE"),
+                "order_type": "SELL",
+                "qty": 50,
+                "price_type": "MARKET",
+                "product_type": "NORMAL",
+                "sl": symbol_data["close"][-1] * 1.02,      # 2% SL
+                "targets": [symbol_data["close"][-1] * 0.99, symbol_data["close"][-1] * 0.98]  # 1%,2% targets
+            }
+        return signal
+
+    def run_scanner(self):
+        """
+        Scan all watchlists and feed signals to StrategyEngine
+        """
+        watchlists = self.watchlist_mgr.get_watchlists()
+        for wl_name, symbols in watchlists.items():
+            for symbol in symbols:
+                try:
+                    # Fetch historical OHLCV for symbol
+                    symbol_data = self.watchlist_mgr.get_symbol_data(symbol)
+                    signal = self.generate_signal(symbol_data)
+                    if signal:
+                        self.strategy_engine.execute_signal(signal)
+                        self.log_action("SIGNAL_GENERATED", signal)
+                except Exception as e:
+                    self.log_action("ERROR_SCANNING_SYMBOL", {"symbol": symbol, "error": str(e)})
+
+
+if __name__ == "__main__":
+    scanner = ScannerEngine()
+    scanner.run_scanner()
